@@ -1,59 +1,58 @@
 import xml.etree.ElementTree as ET
 def load_users_data():
-    users = []
     try:
-        tree = ET.parse('users.xml')
-        root = tree.getroot()
-        for elem in root.findall('user'):
-            user = {}
-            user['user_id'] = int(elem.find('user_id').text)
-            user['name'] = elem.find('name').text
-            user['age'] = int(elem.find('age').text)
-            user['weight'] = int(elem.find('weight').text)
-            user['fitness_level'] = elem.find('fitness_level').text
-            user['workouts'] = []
+        users_tree = ET.parse('users.xml')
+        users = []
+        for user_elem in users_tree.getroot().findall('user'):
+            user = {
+                'user_id': int(user_elem.find('user_id').text),
+                'name': user_elem.find('name').text,
+                'age': int(user_elem.find('age').text),
+                'weight': int(user_elem.find('weight').text),
+                'fitness_level': user_elem.find('fitness_level').text,
+                'workouts': []
+            }
             users.append(user)
+        return users
     except FileNotFoundError:
-        print("Ошибка: файл users.xml не найден.")
-    return users
+        print("Файл не найден")
+        return []
 def load_workouts_data():
-    workouts = []
     try:
-        tree = ET.parse('workouts.xml')
-        root = tree.getroot()
-        for elem in root.findall('workout'):
-            workout = {}
-            workout['workout_id'] = int(elem.find('workout_id').text)
-            workout['user_id'] = int(elem.find('user_id').text)
-            workout['date'] = elem.find('date').text
-            workout['type'] = elem.find('type').text
-            workout['duration'] = int(elem.find('duration').text)
-            workout['distance'] = float(elem.find('distance').text)
-            workout['calories'] = int(elem.find('calories').text)
-            workout['avg_heart_rate'] = int(elem.find('avg_heart_rate').text)
-            workout['intensity'] = elem.find('intensity').text
+        workouts_tree = ET.parse('workouts.xml')
+        workouts = []
+        for workout_elem in workouts_tree.getroot().findall('workout'):
+            workout = {
+                'workout_id': int(workout_elem.find('workout_id').text),
+                'user_id': int(workout_elem.find('user_id').text),
+                'date': workout_elem.find('date').text,
+                'type': workout_elem.find('type').text,
+                'duration': int(workout_elem.find('duration').text),
+                'distance': float(workout_elem.find('distance').text),
+                'calories': int(workout_elem.find('calories').text),
+                'avg_heart_rate': int(workout_elem.find('avg_heart_rate').text),
+                'intensity': workout_elem.find('intensity').text
+            }
             workouts.append(workout)
+        return workouts
     except FileNotFoundError:
-        print("Ошибка: файл workouts.xml не найден.")
-    return workouts
+        print("Файл не найден")
+        return []
 def get_stats(users, workouts):
     total_workouts = len(workouts)
     total_users = len(users)
-    total_calories = 0
-    total_minutes = 0
-    total_distance = 0.0
-    for w in workouts:
-        total_calories = total_calories + w['calories']
-        total_minutes = total_minutes + w['duration']
-        total_distance = total_distance + w['distance']
+    total_calories = sum(workout['calories'] for workout in workouts)
+    total_minutes = sum(workout['duration'] for workout in workouts)
+    total_distance = sum(workout['distance'] for workout in workouts)
     total_hours = total_minutes / 60
     print("ОБЩАЯ СТАТИСТИКА")
-    print("===========================")
+    print("==========================")
     print("Всего тренировок:", total_workouts)
     print("Всего пользователей:", total_users)
     print("Сожжено калорий:", total_calories)
     print(f"Общее время: {total_hours:.1f} часов")
     print(f"Пройдено дистанции: {total_distance:.1f} км")
+    print()
     
 users_data = load_users_data()
 workouts_data = load_workouts_data()
